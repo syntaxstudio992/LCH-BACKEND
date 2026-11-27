@@ -91,133 +91,132 @@ See [API_DOCUMENTATION.md](API_DOCUMENTATION.md) for full request/response schem
    - Update `SiteSetting` via `PATCH /api/v1/admin/settings` once official phone, email, office address, and canonical domain are finalised.
 
 
-
 ```
 LCH-BACKEND
 ├─ API_DOCUMENTATION.md
 ├─ eslint.config.mjs
-├─ jest.config.js
 ├─ package-lock.json
 ├─ package.json
 ├─ README.md
-├─ src
-│  ├─ app.js
-│  ├─ config
-│  │  ├─ cors.js
-│  │  ├─ db.js
-│  │  ├─ env.js
-│  │  ├─ imagekit.js
-│  │  ├─ logger.js
-│  │  └─ mailer.js
-│  ├─ constants
-│  │  ├─ roles.js
-│  │  └─ statuses.js
-│  ├─ controllers
-│  │  ├─ admin.controller.js
-│  │  ├─ auth.controller.js
-│  │  ├─ client.controller.js
-│  │  ├─ inquiry.controller.js
-│  │  ├─ invoice.controller.js
-│  │  ├─ notification.controller.js
-│  │  ├─ operations.controller.js
-│  │  ├─ project.controller.js
-│  │  ├─ proposal.controller.js
-│  │  ├─ public.controller.js
-│  │  ├─ recruitment.controller.js
-│  │  ├─ report.controller.js
-│  │  ├─ service.controller.js
-│  │  ├─ specialist.controller.js
-│  │  ├─ task.controller.js
-│  │  ├─ ticket.controller.js
-│  │  ├─ upload.controller.js
-│  │  └─ user.controller.js
-│  ├─ jobs
-│  │  └─ reminders.job.js
-│  ├─ middlewares
-│  │  ├─ auth.middleware.js
-│  │  ├─ error.middleware.js
-│  │  ├─ rateLimiter.middleware.js
-│  │  ├─ sanitize.middleware.js
-│  │  ├─ upload.middleware.js
-│  │  └─ validate.middleware.js
-│  ├─ models
-│  │  ├─ ActivityLog.js
-│  │  ├─ Application.js
-│  │  ├─ Candidate.js
-│  │  ├─ Client.js
-│  │  ├─ common
-│  │  │  └─ fileAsset.schema.js
-│  │  ├─ ContentCalendarItem.js
-│  │  ├─ Counter.js
-│  │  ├─ Inquiry.js
-│  │  ├─ Interview.js
-│  │  ├─ Invoice.js
-│  │  ├─ JobRequisition.js
-│  │  ├─ MediaAsset.js
-│  │  ├─ Notification.js
-│  │  ├─ OpsSummary.js
-│  │  ├─ Project.js
-│  │  ├─ Proposal.js
-│  │  ├─ Service.js
-│  │  ├─ SiteSetting.js
-│  │  ├─ Specialist.js
-│  │  ├─ Task.js
-│  │  ├─ Ticket.js
-│  │  └─ User.js
-│  ├─ routes
-│  │  ├─ admin.routes.js
-│  │  ├─ auth.routes.js
-│  │  ├─ client.routes.js
-│  │  ├─ index.js
-│  │  ├─ inquiry.routes.js
-│  │  ├─ invoice.routes.js
-│  │  ├─ notification.routes.js
-│  │  ├─ project.routes.js
-│  │  ├─ proposal.routes.js
-│  │  ├─ public.routes.js
-│  │  ├─ recruitment.routes.js
-│  │  ├─ report.routes.js
-│  │  ├─ service.routes.js
-│  │  ├─ specialist.routes.js
-│  │  ├─ task.routes.js
-│  │  ├─ ticket.routes.js
-│  │  ├─ upload.routes.js
-│  │  └─ user.routes.js
-│  ├─ seeds
-│  │  └─ seedAll.js
-│  ├─ server.js
-│  ├─ services
-│  │  ├─ audit.service.js
-│  │  ├─ auth.service.js
-│  │  ├─ imagekit.service.js
-│  │  ├─ pdf.service.js
-│  │  └─ scope.service.js
-│  ├─ utils
-│  │  ├─ ApiError.js
-│  │  ├─ apiResponse.js
-│  │  ├─ asyncHandler.js
-│  │  ├─ cache.js
-│  │  ├─ codeGenerator.js
-│  │  ├─ pagination.js
-│  │  ├─ sanitize.js
-│  │  └─ tokens.js
-│  └─ validators
-│     ├─ admin.validator.js
-│     ├─ auth.validator.js
-│     ├─ common.validator.js
-│     ├─ crm.validator.js
-│     ├─ delivery.validator.js
-│     ├─ public.validator.js
-│     ├─ recruitment.validator.js
-│     └─ user.validator.js
-└─ tests
-   ├─ admin.signup.test.js
-   ├─ auth.security.test.js
-   ├─ delivery.recruitment.test.js
-   ├─ full.coverage.test.js
-   ├─ helpers.js
-   ├─ imagekit.uploads.test.js
-   ├─ public.crm.test.js
-   └─ setup.js
+└─ src
+   ├─ app.js
+   ├─ config
+   │  ├─ cors.js
+   │  ├─ db.js
+   │  ├─ env.js
+   │  ├─ imagekit.js
+   │  ├─ logger.js
+   │  └─ resend.js
+   ├─ constants
+   │  ├─ roles.js
+   │  └─ statuses.js
+   ├─ controllers
+   │  ├─ admin.controller.js
+   │  ├─ auth.controller.js
+   │  ├─ client.controller.js
+   │  ├─ inquiry.controller.js
+   │  ├─ invoice.controller.js
+   │  ├─ notification.controller.js
+   │  ├─ operations.controller.js
+   │  ├─ project.controller.js
+   │  ├─ proposal.controller.js
+   │  ├─ public.controller.js
+   │  ├─ recruitment.controller.js
+   │  ├─ report.controller.js
+   │  ├─ service.controller.js
+   │  ├─ specialist.controller.js
+   │  ├─ task.controller.js
+   │  ├─ ticket.controller.js
+   │  ├─ upload.controller.js
+   │  └─ user.controller.js
+   ├─ jobs
+   │  └─ reminders.job.js
+   ├─ middlewares
+   │  ├─ auth.middleware.js
+   │  ├─ error.middleware.js
+   │  ├─ rateLimiter.middleware.js
+   │  ├─ sanitize.middleware.js
+   │  ├─ upload.middleware.js
+   │  └─ validate.middleware.js
+   ├─ models
+   │  ├─ ActivityLog.js
+   │  ├─ Application.js
+   │  ├─ Candidate.js
+   │  ├─ Client.js
+   │  ├─ common
+   │  │  └─ fileAsset.schema.js
+   │  ├─ ContentCalendarItem.js
+   │  ├─ Counter.js
+   │  ├─ Inquiry.js
+   │  ├─ Interview.js
+   │  ├─ Invoice.js
+   │  ├─ JobRequisition.js
+   │  ├─ MediaAsset.js
+   │  ├─ Notification.js
+   │  ├─ OpsSummary.js
+   │  ├─ OtpToken.js
+   │  ├─ Project.js
+   │  ├─ Proposal.js
+   │  ├─ Service.js
+   │  ├─ SiteSetting.js
+   │  ├─ Specialist.js
+   │  ├─ Task.js
+   │  ├─ Ticket.js
+   │  └─ User.js
+   ├─ routes
+   │  ├─ admin.routes.js
+   │  ├─ auth.routes.js
+   │  ├─ client.routes.js
+   │  ├─ index.js
+   │  ├─ inquiry.routes.js
+   │  ├─ invoice.routes.js
+   │  ├─ notification.routes.js
+   │  ├─ project.routes.js
+   │  ├─ proposal.routes.js
+   │  ├─ public.routes.js
+   │  ├─ recruitment.routes.js
+   │  ├─ report.routes.js
+   │  ├─ service.routes.js
+   │  ├─ specialist.routes.js
+   │  ├─ task.routes.js
+   │  ├─ ticket.routes.js
+   │  ├─ upload.routes.js
+   │  └─ user.routes.js
+   ├─ seeds
+   │  └─ seedAll.js
+   ├─ server.js
+   ├─ services
+   │  ├─ audit.service.js
+   │  ├─ auth.service.js
+   │  ├─ email.service.js
+   │  ├─ imagekit.service.js
+   │  ├─ otp.service.js
+   │  ├─ pdf.service.js
+   │  └─ scope.service.js
+   ├─ templates
+   │  └─ emails
+   │     ├─ layout.js
+   │     ├─ notification.template.js
+   │     ├─ otp.template.js
+   │     ├─ password-reset.template.js
+   │     └─ welcome.template.js
+   ├─ utils
+   │  ├─ ApiError.js
+   │  ├─ apiResponse.js
+   │  ├─ asyncHandler.js
+   │  ├─ cache.js
+   │  ├─ codeGenerator.js
+   │  ├─ pagination.js
+   │  ├─ sanitize.js
+   │  └─ tokens.js
+   └─ validators
+      ├─ admin.validator.js
+      ├─ auth.validator.js
+      ├─ common.validator.js
+      ├─ crm.validator.js
+      ├─ delivery.validator.js
+      ├─ public.validator.js
+      ├─ recruitment.validator.js
+      └─ user.validator.js
 
 ```

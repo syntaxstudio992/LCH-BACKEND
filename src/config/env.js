@@ -99,6 +99,12 @@ function buildEnvSchema(rawEnv = process.env) {
             .trim()
             .min(3, 'EMAIL_FROM is required (verified Resend sender address)'),
 
+      // Bypass signup email verification OTP/delivery without removing OTP infrastructure
+      BYPASS_EMAIL_VERIFICATION: z
+        .enum(['true', 'false'])
+        .optional()
+        .transform((val) => (val !== undefined ? val === 'true' : !isTest)),
+
       ENABLE_CRON_JOBS: z
         .enum(['true', 'false'])
         .optional()

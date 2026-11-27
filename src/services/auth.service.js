@@ -26,6 +26,12 @@ const BCRYPT_ROUNDS = 12;
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCK_DURATION_MS = 15 * 60 * 1000;
 
+function isEmailVerificationBypassed() {
+  if (process.env.BYPASS_EMAIL_VERIFICATION === 'true') return true;
+  if (process.env.BYPASS_EMAIL_VERIFICATION === 'false') return false;
+  return Boolean(env.BYPASS_EMAIL_VERIFICATION);
+}
+
 function normalizePhone(rawPhone) {
   if (!rawPhone || typeof rawPhone !== 'string') return undefined;
   const cleaned = rawPhone.replace(/[\s\-()]/g, '').trim();
@@ -102,6 +108,8 @@ async function signup({ payload, ip }) {
   // Strictly assign role server-side; never accept privileged roles from public signup
   const assignedAccountType = payload.accountType === 'user' ? 'user' : 'client';
   const assignedRole = assignedAccountType === 'user' ? ROLES.USER : ROLES.CLIENT;
+  const bypassVerification = isEmailVerificationBypassed();
+  const now = new Date();
 
   const passwordHash = await bcrypt.hash(payload.password, BCRYPT_ROUNDS);
 
@@ -156,7 +164,7 @@ async function signup({ payload, ip }) {
           phoneNormalized,
           role: assignedRole,
           accountType: assignedAccountType,
-          accountStatus: 'pending_verification',
+          accountStatus: bypassVerification ? 'active' : 'pending_verification',
           clientId: createdClientId,
           companyName: payload.companyName || null,
           country: payload.country,
@@ -165,7 +173,8 @@ async function signup({ payload, ip }) {
           address: payload.address || null,
           referralSource: payload.referralSource || null,
           isActive: true,
-          emailVerified: false,
+          emailVerified: bypassVerification,
+          emailVerifiedAt: bypassVerification ? now : null,
           emailVerificationOtpAttempts: 0,
           emailVerificationResendCount: 0,
         },
@@ -191,29 +200,31 @@ async function signup({ payload, ip }) {
     }
   }
 
-  let issuedOtp = null;
-  try {
-    issuedOtp = await otpService.issueOtp({
-      user: userDoc,
-      purpose: 'email_verification',
-      enforceCooldown: false,
-    });
+  if (!bypassVerification) {
+    let issuedOtp = null;
+    try {
+      issuedOtp = await otpService.issueOtp({
+        user: userDoc,
+        purpose: 'email_verification',
+        enforceCooldown: false,
+      });
 
-    await emailService.sendOtpEmail({
-      to: userDoc.email,
-      name: userDoc.name,
-      otp: issuedOtp.otp,
-      purpose: 'email_verification',
-      expiryMinutes: issuedOtp.expiryMinutes,
-      idempotencyKey: `signup-otp-${userDoc._id}-${issuedOtp.otpRecord._id}`,
-    });
-  } catch (emailErr) {
-    await OtpToken.deleteMany({ userId: userDoc._id }).catch(() => {});
-    await User.deleteOne({ _id: userDoc._id }).catch(() => {});
-    if (createdClientId) {
-      await Client.deleteOne({ _id: createdClientId }).catch(() => {});
+      await emailService.sendOtpEmail({
+        to: userDoc.email,
+        name: userDoc.name,
+        otp: issuedOtp.otp,
+        purpose: 'email_verification',
+        expiryMinutes: issuedOtp.expiryMinutes,
+        idempotencyKey: `signup-otp-${userDoc._id}-${issuedOtp.otpRecord._id}`,
+      });
+    } catch (emailErr) {
+      await OtpToken.deleteMany({ userId: userDoc._id }).catch(() => {});
+      await User.deleteOne({ _id: userDoc._id }).catch(() => {});
+      if (createdClientId) {
+        await Client.deleteOne({ _id: createdClientId }).catch(() => {});
+      }
+      throw emailErr;
     }
-    throw emailErr;
   }
 
   await recordActivity({
@@ -221,7 +232,11 @@ async function signup({ payload, ip }) {
     action: 'auth.signup',
     entityType: 'User',
     entityId: userDoc._id,
-    changes: { role: userDoc.role, accountType: userDoc.accountType },
+    changes: {
+      role: userDoc.role,
+      accountType: userDoc.accountType,
+      ...(bypassVerification ? { emailVerificationBypassed: true } : {}),
+    },
     ip,
   });
 
@@ -236,6 +251,28 @@ async function verifyEmail({ email, otp, purpose = 'email_verification', ip }) {
     email: normalizedEmail,
     isDeleted: { $ne: true },
   });
+
+  if (isEmailVerificationBypassed() && purpose === 'email_verification' && user) {
+    let changed = false;
+    if (!user.emailVerified) {
+      user.emailVerified = true;
+      user.emailVerifiedAt = new Date();
+      changed = true;
+    }
+    if (user.accountStatus === 'pending_verification') {
+      user.accountStatus = 'active';
+      changed = true;
+    }
+    if (changed) {
+      await user.save();
+      invalidateAuthUser(user._id);
+      await OtpToken.updateMany(
+        { userId: user._id, purpose: 'email_verification', consumedAt: null },
+        { $set: { consumedAt: new Date(), otp: null } }
+      );
+    }
+    return sanitizeUserOutput(user);
+  }
 
   if (!user || (purpose === 'email_verification' && user.emailVerified)) {
     throw new ApiError(
@@ -284,6 +321,10 @@ async function verifyEmail({ email, otp, purpose = 'email_verification', ip }) {
 }
 
 async function resendVerification({ email, purpose = 'email_verification', ip }) {
+  if (isEmailVerificationBypassed() && purpose === 'email_verification') {
+    return undefined;
+  }
+
   const normalized = email.toLowerCase().trim();
   const user = await User.findOne({
     email: normalized,
@@ -381,11 +422,19 @@ async function login({ email, password, ip, requiredRole = null }) {
   }
 
   if (!user.emailVerified) {
-    throw new ApiError(
-      403,
-      'Please verify your email address before signing in',
-      'EMAIL_NOT_VERIFIED'
-    );
+    if (isEmailVerificationBypassed()) {
+      user.emailVerified = true;
+      user.emailVerifiedAt = user.emailVerifiedAt || new Date();
+      if (user.accountStatus === 'pending_verification') {
+        user.accountStatus = 'active';
+      }
+    } else {
+      throw new ApiError(
+        403,
+        'Please verify your email address before signing in',
+        'EMAIL_NOT_VERIFIED'
+      );
+    }
   }
 
   if (!user.isActive || user.accountStatus === 'inactive' || user.accountStatus === 'suspended') {

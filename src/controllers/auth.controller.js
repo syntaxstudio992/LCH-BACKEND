@@ -22,9 +22,13 @@ const signup = asyncHandler(async (req, res) => {
     ip: req.ip,
   });
 
+  const message = result.user?.emailVerified
+    ? 'Registration successful. Your account is active and you may sign in.'
+    : 'Registration successful. Please verify your email address to activate login.';
+
   return sendSuccess(res, {
     statusCode: 201,
-    message: 'Registration successful. Please verify your email address to activate login.',
+    message,
     data: result,
   });
 });
