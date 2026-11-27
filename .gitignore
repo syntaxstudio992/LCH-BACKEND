@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+uploads/
+logs/
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+tests/
+COMPLETE_API_REFERENCE.md
+LCH_Backend.postman_collection.json
+jest.config.js
