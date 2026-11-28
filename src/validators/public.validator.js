@@ -13,7 +13,13 @@ const emptyToUndefined = (val) => {
 };
 
 const extractServiceRefs = (val) => {
-  const arr = Array.isArray(val) ? val : val !== undefined && val !== null ? [val] : [];
+  const arr = Array.isArray(val)
+    ? val
+    : typeof val === 'string'
+      ? val.split(',').map((s) => s.trim())
+      : val !== undefined && val !== null
+        ? [val]
+        : [];
   return arr
     .map((item) => {
       if (typeof item === 'string') return item.trim();
@@ -31,6 +37,16 @@ const preprocessInquiryBody = (raw) => {
 
   if (normalized.name === undefined && normalized.fullName !== undefined) {
     normalized.name = normalized.fullName;
+  }
+  if (normalized.message === undefined) {
+    normalized.message =
+      normalized.description ?? normalized.requirement ?? normalized.requirements ?? normalized.notes;
+  }
+  if (normalized.budgetRange === undefined && normalized.budget !== undefined) {
+    normalized.budgetRange = normalized.budget;
+  }
+  if (normalized.expectedTimeline === undefined && normalized.timeline !== undefined) {
+    normalized.expectedTimeline = normalized.timeline;
   }
   if (normalized.services === undefined) {
     normalized.services =
