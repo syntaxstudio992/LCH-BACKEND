@@ -20,6 +20,9 @@ function createApp() {
   app.disable('x-powered-by');
   app.set('trust proxy', env.TRUST_PROXY);
 
+  app.use(cors(corsOptions));
+  app.options('*', cors(corsOptions));
+
   app.use((req, res, next) => {
     const requestId = req.headers['x-request-id'] || crypto.randomUUID();
     req.id = String(requestId);
@@ -29,6 +32,7 @@ function createApp() {
 
   app.use(
     helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'none'"],
@@ -44,7 +48,6 @@ function createApp() {
     })
   );
 
-  app.use(cors(corsOptions));
   app.use(compression({ threshold: 1024, level: 6 }));
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: false, limit: '1mb' }));

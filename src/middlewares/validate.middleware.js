@@ -1,4 +1,5 @@
 const ApiError = require('../utils/ApiError');
+const logger = require('../config/logger');
 
 /**
  * Validates req.body, req.query, and req.params using Zod schemas.
@@ -23,6 +24,10 @@ function validate(schemas = {}) {
           path: issue.path.join('.'),
           message: issue.message,
         }));
+        logger.warn(
+          { method: req.method, url: req.originalUrl, details },
+          'Request validation failed'
+        );
         return next(new ApiError(400, 'Validation failed', 'VALIDATION_ERROR', details));
       }
       return next(err);

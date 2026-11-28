@@ -6,6 +6,19 @@ if (process.env.NODE_ENV !== 'test') {
   dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 }
 
+function normalizeOriginEntry(raw) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return '';
+  if (trimmed === '*' || trimmed.includes('*')) {
+    return trimmed.replace(/\/+$/, '').toLowerCase();
+  }
+  try {
+    return new URL(trimmed).origin.toLowerCase();
+  } catch (_err) {
+    return trimmed.replace(/\/+$/, '').toLowerCase();
+  }
+}
+
 function buildEnvSchema(rawEnv = process.env) {
   const isTest = rawEnv.NODE_ENV === 'test';
 
@@ -46,13 +59,20 @@ function buildEnvSchema(rawEnv = process.env) {
 
       CORS_ORIGINS: z
         .string()
-        .default('http://localhost:5173,http://localhost:3000')
+        .default(
+          'http://localhost:5173,http://localhost:5174,http://localhost:3000,http://localhost:3001,http://localhost:4173,http://127.0.0.1:5173,http://127.0.0.1:3000'
+        )
         .transform((val) =>
           val
             .split(',')
-            .map((s) => s.trim())
+            .map((s) => normalizeOriginEntry(s))
             .filter(Boolean)
         ),
+      CORS_ALLOW_ALL: z
+        .enum(['true', 'false'])
+        .optional()
+        .transform((val) => val === 'true'),
+      FRONTEND_URL: z.string().trim().optional().default(''),
       APP_URL: z.string().url().default('http://localhost:5173'),
       API_URL: z.string().url().default('http://localhost:5000'),
 

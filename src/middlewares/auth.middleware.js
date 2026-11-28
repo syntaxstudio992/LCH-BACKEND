@@ -1,5 +1,5 @@
 const User = require('../models/User');
-const env = require('../config/env');
+const { isOriginAllowed } = require('../config/cors');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 const { verifyAccessToken } = require('../utils/tokens');
@@ -99,7 +99,7 @@ function verifyCookieOrigin(req, _res, next) {
   const referer = req.headers.referer;
 
   if (origin) {
-    if (!env.CORS_ORIGINS.includes(origin)) {
+    if (!isOriginAllowed(origin)) {
       return next(new ApiError(403, 'Cross-site request rejected', 'CSRF_ORIGIN_MISMATCH'));
     }
     return next();
@@ -108,7 +108,7 @@ function verifyCookieOrigin(req, _res, next) {
   if (referer) {
     try {
       const refOrigin = new URL(referer).origin;
-      if (!env.CORS_ORIGINS.includes(refOrigin)) {
+      if (!isOriginAllowed(refOrigin)) {
         return next(new ApiError(403, 'Cross-site referer rejected', 'CSRF_REFERER_MISMATCH'));
       }
     } catch (_err) {

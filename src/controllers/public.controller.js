@@ -158,13 +158,50 @@ const getActiveServiceBySlug = asyncHandler(async (req, res) => {
 });
 
 const submitPublicInquiry = asyncHandler(async (req, res) => {
-  const uniqueServiceIds = [...new Set(req.body.services)];
-  const activeServices = await Service.find({
-    _id: { $in: uniqueServiceIds },
-    isActive: true,
-  }).select('_id name');
+  const uniqueRefs = [...new Set(req.body.services)];
+  const objectIdRegex = /^[0-9a-fA-F]{24}$/;
+  const resolvedServicesMap = new Map();
 
-  if (activeServices.length !== uniqueServiceIds.length) {
+  const idRefs = uniqueRefs.filter((ref) => objectIdRegex.test(ref));
+  const textRefs = uniqueRefs.filter((ref) => !objectIdRegex.test(ref)).map((r) => r.toLowerCase());
+
+  if (idRefs.length > 0) {
+    const byId = await Service.find({ _id: { $in: idRefs }, isActive: true }).select('_id name');
+    if (byId.length !== idRefs.length) {
+      throw new ApiError(
+        400,
+        'One or more selected services are unavailable or inactive',
+        'INACTIVE_SERVICE_SELECTED'
+      );
+    }
+    for (const svc of byId) {
+      resolvedServicesMap.set(String(svc._id), svc);
+    }
+  }
+
+  if (textRefs.length > 0) {
+    const bySlugOrVertical = await Service.find({
+      isActive: true,
+      $or: [{ slug: { $in: textRefs } }, { vertical: { $in: textRefs } }],
+    }).select('_id name slug vertical');
+
+    for (const ref of textRefs) {
+      const match = bySlugOrVertical.find((s) => s.slug === ref || s.vertical === ref);
+      if (!match) {
+        throw new ApiError(
+          400,
+          'One or more selected services are unavailable or inactive',
+          'INACTIVE_SERVICE_SELECTED'
+        );
+      }
+      resolvedServicesMap.set(String(match._id), match);
+    }
+  }
+
+  const activeServices = [...resolvedServicesMap.values()];
+  const uniqueServiceIds = activeServices.map((s) => s._id);
+
+  if (uniqueServiceIds.length === 0) {
     throw new ApiError(
       400,
       'One or more selected services are unavailable or inactive',
