@@ -17,6 +17,7 @@ const notificationRoutes = require('./notification.routes');
 const adminRoutes = require('./admin.routes');
 const userRoutes = require('./user.routes');
 const uploadRoutes = require('./upload.routes');
+const careerRoutes = require('./career.routes');
 
 const router = express.Router();
 
@@ -51,5 +52,6 @@ router.use('/notifications', notificationRoutes);
 router.use('/admin', adminRoutes);
 router.use('/users', userRoutes);
 router.use('/uploads', uploadRoutes);
+router.use('/career', careerRoutes);
 
 module.exports = router;

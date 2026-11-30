@@ -8,6 +8,7 @@ const SiteSetting = require('../models/SiteSetting');
 const { ROLES } = require('../constants/roles');
 const { LCH_DISCLAIMERS, DEFAULT_ECOMMERCE_EXCLUSIONS } = require('../constants/statuses');
 const { BCRYPT_ROUNDS } = require('../services/auth.service');
+const { ensureDefaultCareerDomains } = require('../controllers/career.controller');
 
 const INITIAL_SERVICES = [
   {
@@ -159,6 +160,9 @@ async function seedAll() {
     { upsert: true }
   );
   logger.info('Seeded global pre-launch site settings');
+
+  await ensureDefaultCareerDomains();
+  logger.info('Seeded 5 predefined career domains');
 
   await disconnectDB();
 }

@@ -13,6 +13,7 @@ const sanitizeRequest = require('./middlewares/sanitize.middleware');
 const { apiLimiter } = require('./middlewares/rateLimiter.middleware');
 const { notFoundHandler, errorHandler } = require('./middlewares/error.middleware');
 const apiRoutes = require('./routes');
+const careerRoutes = require('./routes/career.routes');
 
 function createApp() {
   const app = express();
@@ -76,6 +77,7 @@ function createApp() {
   });
 
   app.use('/api/v1', apiLimiter, apiRoutes);
+  app.use('/career', apiLimiter, careerRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
