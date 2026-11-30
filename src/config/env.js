@@ -123,7 +123,7 @@ function buildEnvSchema(rawEnv = process.env) {
       BYPASS_EMAIL_VERIFICATION: z
         .enum(['true', 'false'])
         .optional()
-        .transform((val) => (val !== undefined ? val === 'true' : !isTest)),
+        .transform((val) => val === 'true'),
 
       ENABLE_CRON_JOBS: z
         .enum(['true', 'false'])

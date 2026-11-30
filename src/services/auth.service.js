@@ -347,14 +347,30 @@ async function resendVerification({ email, purpose = 'email_verification', ip })
     enforceCooldown: true,
   });
 
-  await emailService.sendOtpEmail({
-    to: user.email,
-    name: user.name,
-    otp,
-    purpose,
-    expiryMinutes,
-    idempotencyKey: `resend-otp-${otpRecord._id}`,
-  });
+  try {
+    await emailService.sendOtpEmail({
+      to: user.email,
+      name: user.name,
+      otp,
+      purpose,
+      expiryMinutes,
+      idempotencyKey: `resend-otp-${otpRecord._id}`,
+    });
+  } catch (emailErr) {
+    await OtpToken.deleteOne({ _id: otpRecord._id }).catch(() => {});
+    if (purpose === 'email_verification') {
+      await User.updateOne(
+        { _id: user._id },
+        {
+          $set: {
+            emailVerificationResentAt: user.emailVerificationResentAt || null,
+          },
+          $inc: { emailVerificationResendCount: -1 },
+        }
+      ).catch(() => {});
+    }
+    throw emailErr;
+  }
 
   await recordActivity({
     actor: user._id,

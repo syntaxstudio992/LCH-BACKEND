@@ -1,6 +1,7 @@
 const Invoice = require('../models/Invoice');
 const Project = require('../models/Project');
 const Client = require('../models/Client');
+const User = require('../models/User');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/apiResponse');
@@ -8,7 +9,7 @@ const { parsePagination, buildPaginationMeta } = require('../utils/pagination');
 const { getNextCode } = require('../utils/codeGenerator');
 const { ROLES } = require('../constants/roles');
 const { assertClientAccess } = require('../services/scope.service');
-const { recordActivity } = require('../services/audit.service');
+const { recordActivity, notifyUsers } = require('../services/audit.service');
 const { generateInvoicePdf } = require('../services/pdf.service');
 
 const listInvoices = asyncHandler(async (req, res) => {
@@ -293,6 +294,24 @@ const updateInvoiceStatus = asyncHandler(async (req, res) => {
     if (req.body.paymentRef) invoice.paymentRef = req.body.paymentRef;
   }
   await invoice.save();
+
+  if (req.body.status === 'sent') {
+    const clientUsers = await User.find({
+      clientId: invoice.clientId,
+      isActive: true,
+      isDeleted: { $ne: true },
+    }).distinct('_id');
+    if (clientUsers.length > 0) {
+      notifyUsers({
+        userIds: clientUsers,
+        type: 'invoice_sent',
+        title: `New Invoice ${invoice.number}`,
+        message: `Invoice ${invoice.number} for ${invoice.currency} ${invoice.total} has been issued and is now available in your portal.`,
+        link: `/invoices/${invoice._id}`,
+        sendEmail: true,
+      });
+    }
+  }
 
   await recordActivity({
     actor: req.user._id,

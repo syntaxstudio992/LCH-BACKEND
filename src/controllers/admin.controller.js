@@ -10,6 +10,7 @@ const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/apiResponse');
 const { parsePagination, buildPaginationMeta } = require('../utils/pagination');
+const { getNextCode } = require('../utils/codeGenerator');
 const { ROLES } = require('../constants/roles');
 const authService = require('../services/auth.service');
 const imagekitService = require('../services/imagekit.service');
@@ -317,9 +318,45 @@ const updateUser = asyncHandler(async (req, res) => {
     throw new ApiError(400, 'Admin cannot deactivate or suspend their own account', 'SELF_DEACTIVATION');
   }
 
+  const existingUser = await User.findOne({ _id: req.params.id, isDeleted: { $ne: true } });
+  if (!existingUser) {
+    throw new ApiError(404, 'User not found', 'USER_NOT_FOUND');
+  }
+
   const updateFields = { ...req.body };
   if (req.body.phone !== undefined) {
     updateFields.phoneNormalized = authService.normalizePhone(req.body.phone);
+  }
+  if (req.body.clientId) {
+    const clientExists = await Client.exists({ _id: req.body.clientId, isDeleted: false });
+    if (!clientExists) {
+      throw new ApiError(404, 'Referenced client organisation not found', 'CLIENT_NOT_FOUND');
+    }
+  }
+  if (req.body.role === ROLES.CLIENT) {
+    if (!req.body.accountType) {
+      updateFields.accountType = 'client';
+    }
+    if (req.body.clientId === undefined && !existingUser.clientId) {
+      const clientCode = await getNextCode('client', 'LCH-C');
+      const client = await Client.create({
+        code: clientCode,
+        companyName: req.body.companyName || existingUser.companyName || existingUser.name,
+        segment: 'other',
+        contacts: [
+          {
+            name: existingUser.name,
+            email: existingUser.email,
+            phone: existingUser.phone || undefined,
+            isPrimary: true,
+          },
+        ],
+        accountOwner: req.user._id,
+      });
+      updateFields.clientId = client._id;
+    }
+  } else if (req.body.role === ROLES.USER && !req.body.accountType) {
+    updateFields.accountType = 'user';
   }
   if (
     req.body.isActive === false ||
@@ -340,9 +377,6 @@ const updateUser = asyncHandler(async (req, res) => {
     { new: true, runValidators: true }
   ).select('-passwordHash -refreshTokenHash');
 
-  if (!user) {
-    throw new ApiError(404, 'User not found', 'USER_NOT_FOUND');
-  }
   invalidateAuthUser(user._id);
 
   await recordActivity({

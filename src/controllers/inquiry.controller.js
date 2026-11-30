@@ -1,11 +1,14 @@
 const Inquiry = require('../models/Inquiry');
 const Client = require('../models/Client');
 const Service = require('../models/Service');
+const User = require('../models/User');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/apiResponse');
 const { parsePagination, buildPaginationMeta } = require('../utils/pagination');
 const { getNextCode } = require('../utils/codeGenerator');
+const { ROLES } = require('../constants/roles');
+const { invalidateAuthUser } = require('../utils/cache');
 const { recordActivity } = require('../services/audit.service');
 
 const listInquiries = asyncHandler(async (req, res) => {
@@ -148,6 +151,19 @@ const convertInquiryToClient = asyncHandler(async (req, res) => {
     inquiry.status = 'discovery';
   }
   await inquiry.save();
+
+  // Upgrade the submitting user (or matching email user) from role 'user' to 'client'
+  const userLookup = inquiry.submittedBy
+    ? { _id: inquiry.submittedBy, isDeleted: { $ne: true } }
+    : { email: inquiry.email.toLowerCase().trim(), isDeleted: { $ne: true } };
+  const linkedUser = await User.findOne(userLookup);
+  if (linkedUser && linkedUser.role === ROLES.USER) {
+    linkedUser.role = ROLES.CLIENT;
+    linkedUser.accountType = 'client';
+    linkedUser.clientId = client._id;
+    await linkedUser.save();
+    invalidateAuthUser(linkedUser._id);
+  }
 
   await recordActivity({
     actor: req.user._id,

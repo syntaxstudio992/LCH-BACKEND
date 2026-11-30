@@ -23,6 +23,8 @@ const updateUserSchema = {
   body: z.object({
     name: safeText(2, 120).optional(),
     role: z.enum(ALL_ROLES).optional(),
+    accountType: z.enum(['client', 'user', 'staff']).optional(),
+    clientId: objectIdSchema.nullable().optional(),
     isActive: z.boolean().optional(),
     accountStatus: z.enum(ACCOUNT_STATUSES).optional(),
     phone: optionalSafeText(30),
