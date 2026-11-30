@@ -41,7 +41,7 @@ function renderEmailLayout({ preheader = '', heading, bodyHtml, footerNote = '' 
           <tr>
             <td style="background-color:#f8fafc;padding:20px 32px;border-top:1px solid #e2e8f0;font-size:12px;line-height:1.6;color:#64748b;">
               <p style="margin:0 0 8px 0;">${safeFooterNote}</p>
-              <p style="margin:0;font-weight:600;color:#475569;">Lakshya Corporate Hub (LCH) &bull; Greater Noida / Noida, Uttar Pradesh</p>
+              <p style="margin:0;font-weight:600;color:#475569;">Lakshya Corporate Hub (LCH)</p>
               <p style="margin:4px 0 0 0;">HR &amp; Recruitment &bull; IT &amp; Software &bull; Digital Marketing &bull; E-commerce Solutions</p>
             </td>
           </tr>

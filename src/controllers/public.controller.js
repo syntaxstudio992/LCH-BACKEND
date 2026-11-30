@@ -70,11 +70,14 @@ const getOverview = asyncHandler(async (_req, res) => {
     company: {
       name: settings.companyName,
       tagline: settings.tagline,
-      operatingRegion: settings.operatingRegion,
       profileStatus: settings.profileStatus,
       founderName: settings.founderName,
       partnerStatusNote: settings.partnerStatusNote,
-      contact: settings.publicContact,
+      contact: {
+        email: settings.publicContact?.email ?? null,
+        phone: settings.publicContact?.phone ?? null,
+        inquiryOnlyMode: settings.publicContact?.inquiryOnlyMode ?? true,
+      },
     },
     process: [
       {
@@ -315,11 +318,6 @@ const getRobotsTxt = asyncHandler(async (_req, res) => {
 const getIndustries = asyncHandler(async (_req, res) => {
   return sendSuccess(res, {
     data: {
-      marketFocus: {
-        primary: ['Noida', 'Greater Noida', 'Greater Noida West'],
-        expansionNote:
-          'Initial market focus in Noida and Greater Noida, with capability to evaluate assignments in other locations based on project requirements.',
-      },
       industries: [
         {
           key: 'healthcare',

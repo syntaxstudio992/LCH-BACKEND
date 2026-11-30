@@ -74,7 +74,6 @@ const updateSiteSettingsSchema = {
   body: z.object({
     companyName: safeText(2, 150).optional(),
     tagline: safeText(2, 200).optional(),
-    operatingRegion: safeText(2, 200).optional(),
     profileStatus: safeText(2, 200).optional(),
     founderName: safeText(2, 120).optional(),
     partnerStatusNote: optionalSafeText(500),
@@ -82,7 +81,6 @@ const updateSiteSettingsSchema = {
       .object({
         email: emailSchema.nullable().optional(),
         phone: optionalSafeText(30).nullable(),
-        officeAddress: optionalSafeText(300).nullable(),
         inquiryOnlyMode: z.boolean().optional(),
       })
       .optional(),

@@ -43,10 +43,6 @@ const siteSettingSchema = new mongoose.Schema(
     _id: { type: String, default: 'global' },
     companyName: { type: String, default: 'Lakshya Corporate Hub (LCH)' },
     tagline: { type: String, default: 'Your Business. Our Solutions.' },
-    operatingRegion: {
-      type: String,
-      default: 'Greater Noida / Noida, Uttar Pradesh',
-    },
     profileStatus: {
       type: String,
       default: 'Pre-launch / Inquiry-led onboarding',
@@ -59,7 +55,6 @@ const siteSettingSchema = new mongoose.Schema(
     publicContact: {
       email: { type: String, default: null },
       phone: { type: String, default: null },
-      officeAddress: { type: String, default: null },
       inquiryOnlyMode: { type: Boolean, default: true },
     },
     disclaimers: {
@@ -76,7 +71,7 @@ const siteSettingSchema = new mongoose.Schema(
       metaDescription: {
         type: String,
         default:
-          'Lakshya Corporate Hub supports organisations in Noida and Greater Noida with HR & Recruitment, IT & Software Development, Digital Marketing, and E-commerce Solutions.',
+          'Lakshya Corporate Hub supports organisations with HR & Recruitment, IT & Software Development, Digital Marketing, and E-commerce Solutions.',
       },
       canonicalBaseUrl: { type: String, default: '' },
     },

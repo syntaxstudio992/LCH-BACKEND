@@ -547,7 +547,6 @@ const updateSettings = asyncHandler(async (req, res) => {
   for (const key of [
     'companyName',
     'tagline',
-    'operatingRegion',
     'profileStatus',
     'founderName',
     'partnerStatusNote',
