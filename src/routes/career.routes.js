@@ -58,5 +58,12 @@ router.put(
   validate(updateCareerDomainSchema),
   careerController.updateDomainOpeningCount
 );
+router.delete(
+  '/:id',
+  authenticate,
+  authorize(ROLES.ADMIN),
+  validate({ params: idParamSchema }),
+  careerController.deleteDomain
+);
 
 module.exports = router;

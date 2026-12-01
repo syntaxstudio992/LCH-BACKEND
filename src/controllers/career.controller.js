@@ -188,6 +188,44 @@ const updateDomainOpeningCount = asyncHandler(async (req, res) => {
   });
 });
 
+const deleteDomain = asyncHandler(async (req, res) => {
+  await ensureDefaultCareerDomains();
+  const domain = await CareerDomain.findById(req.params.id);
+  if (!domain) {
+    throw new ApiError(404, 'Career domain not found', 'CAREER_DOMAIN_NOT_FOUND');
+  }
+
+  const isPredefined = PREDEFINED_CAREER_DOMAINS.some(
+    (name) => name.toLowerCase() === domain.name.toLowerCase()
+  );
+  if (isPredefined) {
+    throw new ApiError(
+      400,
+      'Predefined career domains cannot be deleted; set openingCount to 0 instead',
+      'PREDEFINED_DOMAIN_PROTECTED'
+    );
+  }
+
+  await CareerDomain.deleteOne({ _id: domain._id });
+
+  await recordActivity({
+    actor: req.user._id,
+    action: 'career.domain_deleted',
+    entityType: 'CareerDomain',
+    entityId: domain._id,
+    changes: { name: domain.name },
+    ip: req.ip,
+  });
+
+  return sendSuccess(res, {
+    message: 'Career domain deleted',
+    data: {
+      deletedDomainId: domain._id,
+      name: domain.name,
+    },
+  });
+});
+
 const applyForCareer = asyncHandler(async (req, res) => {
   await ensureDefaultCareerDomains();
 
@@ -332,6 +370,7 @@ module.exports = {
   getDomain,
   createCustomDomain,
   updateDomainOpeningCount,
+  deleteDomain,
   applyForCareer,
   listApplications,
   getApplicationDetail,
