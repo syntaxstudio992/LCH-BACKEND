@@ -47,7 +47,7 @@ const siteSettingSchema = new mongoose.Schema(
       type: String,
       default: 'Pre-launch / Inquiry-led onboarding',
     },
-    founderName: { type: String, default: 'Lakshya Sharma' },
+    founderName: { type: String, default: 'Lakshya Bhardwaj' },
     partnerStatusNote: {
       type: String,
       default: 'Equal-partner model; technology partner details to be finalised before launch.',
